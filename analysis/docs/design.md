@@ -125,6 +125,77 @@ distance-adjusted make chance changed, in the direction of the estimate. If it
 contains zero, report the largest rise and the largest fall the interval
 allows. Nothing here says why a kick was made or why a coach tried it.
 
+## Article 4: "Win the turnover battle, win the game"
+
+Written November 24, 2026, before any table below was computed. Before this
+section, I had seen only what aired and the run's files in `episode-4/rulings/`
+(run `092142`): the tool's `--battle turnover` rates by season (77.7% of 211
+decided games in 2021, then 75.4%, 73.9%, 77.4%, and 77.8% of 216 in 2025;
+76.8% of 112 in 2026 through week 11), the `--close 8` rates (70.7% to 75.1%,
+with 2023 above its full-game rate), and the checker's `--split turnover` rates
+per 100 plays by score at the snap. I had also seen the column list of
+`episode-4/data/plays.csv`, which has `interception`, `fumble_lost`, and
+`fumbled_1_team`. Chester chose the scope on November 24: the early-turnover
+model is the primary test, and fumble-recovery luck is its check. Expected
+points, turnover location, and which players turned the ball over are out of
+scope for this article.
+
+Data: `episode-4/data/plays.csv`, the file the show's tool reads. A turnover is
+the dictionary entry `turnover`: a play with `interception` or `fumble_lost`,
+charged to `posteam`, as the tool charges it. Seasons 2021 to 2025, regular
+season and playoffs, are the analysis set. A decided game is one with a
+nonzero `result`. Team strength is the team's win share in its other games that
+season, a tie counting half, as in Article 1. The cluster for every jackknife is
+the team: leave out every game a team played.
+
+1. **Reproduce.** By season: the decided games in which one team had fewer
+   turnovers, and that team's win share with a Wilson interval; the decided
+   games with equal turnovers; and the tied games. The tool recount
+   (`python/06_check_tools.py`) must match the `--battle` rows the show printed.
+2. **Size of the margin.** 2021 to 2025 pooled: the win share of the team with
+   fewer turnovers when the difference is 1, 2, and 3 or more, with Wilson
+   intervals.
+3. **Early turnovers, the primary test.** One row per decided game. An early
+   turnover is one on a play snapped before the first snap at which either team
+   led by 9 or more (`score_differential` at the snap). The scoreboard had not
+   yet pulled either team away from its normal game, so trailing teams forcing
+   passes cannot explain these. A logistic model of the home team winning on an
+   intercept, home minus away early turnovers, and home minus away team
+   strength. Report the win chance, at otherwise even odds, of the team with one
+   fewer early turnover, with a leave-one-team-out jackknife interval. Report
+   two contrasts beside it, same interval: the model without team strength, and
+   the model with whole-game turnovers in place of early ones.
+4. **Fumble-recovery luck, the check.** Count only fumbles by the team with the
+   ball (`fumbled_1_team` equal to `posteam`), and lost fumbles among those. A
+   season's recovery rate is lost over fumbled, across the league. A team's
+   luck in a game is its lost fumbles minus its fumbles times that rate. A
+   logistic model of the home team winning on home minus away luck, home minus
+   away fumbles, and home minus away team strength. Fumble count is in the model
+   so that the luck term measures only who recovered the ball. Report the win
+   chance per extra lost fumble, same jackknife. The model rests on recovery
+   being close to chance, so test that first: for each team-season, the share
+   of its own fumbles it lost in odd weeks against even weeks, and the
+   correlation of the two across team-seasons with a Fisher interval. This
+   check covers fumbles only; interceptions have no comparable split.
+5. **The show's close-game read.** The `--close 8` rates by season from the
+   recount, beside the step 1 rates, so the article can say what that read
+   leaves out and why step 3 differs from it.
+6. **Holdout.** 2026 through the latest complete week when the article is
+   built (week 11 as of this writing; the November 30 refresh adds week 12),
+   read after steps 1 to 5 are written: step 1's row and step 3's model on 2026
+   alone.
+
+Decision rule for the headline, set now: step 3's jackknife interval on the
+win chance of the team with one fewer early turnover is the answer. If it
+excludes 50%, early turnovers have a detectable association with winning
+beyond team strength, in the direction of the estimate. If it contains 50%,
+report the largest edge the interval allows. Step 4 decides how far the
+article may go toward cause: only if step 4's interval excludes 50%, agrees in
+sign with step 3, and the odd-even correlation's interval contains zero may the
+article say that turnovers that came down to chance moved results by about that
+much. Otherwise the article says the plays cannot separate a turnover's effect
+from the team that made it.
+
 ## Added during the analysis, after the plan above
 
 Each of these was added after results were visible, so read them as exploration.
