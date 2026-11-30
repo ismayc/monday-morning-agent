@@ -1,0 +1,8 @@
+{
+  "name": "turnover-battle-trend",
+  "written": "2026-11-23",
+  "by": "the analyst, episode 4",
+  "question": "Does the team that wins the turnover battle win the game?",
+  "tool": "episode-4/query-plays.mjs",
+  "command": "--battle turnover --seasons 2021-2026"
+}
