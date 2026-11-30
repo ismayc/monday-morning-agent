@@ -14,9 +14,15 @@ Output, all under the gitignored data/ folder:
   e2_passers.csv   every play with a passer, in file order (who is the primary passer)
   e3_kicks.csv     every field goal attempt (../episode-3/data/plays.csv, committed)
   e3_games.csv     games per season, as the episode 3 tool counts them
+  e4_plays.csv     every play, in file order, with the turnover and score columns
+                   (../episode-4/data/plays.csv, committed); 2026 through week E4_LAST_WEEK
+
+Run `python python/01_prepare.py e4` to cut only e4_plays.csv, so a refresh of the
+raw seasons cannot move the earlier articles' files.
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import polars as pl
@@ -26,6 +32,7 @@ KIT = ROOT.parent
 DATA = ROOT / "data"
 CUTOFF = "2026-11-01"  # 2026 is a holdout, through the games of this date
 E3_CUTOFF = "2026-11-16"  # article 3's holdout, through the games of this date
+E4_LAST_WEEK = 11  # article 4's holdout: 2026 through this week, the latest complete one on November 30
 NA = ["NA", ""]
 
 
@@ -82,6 +89,7 @@ def main() -> None:
                  "is_qb_sneak").write_csv(DATA / "e2_short.csv")
     print(f"e2_short {short.height:,} rows; charted 2022-25 {short['is_qb_sneak'].is_not_null().sum():,}")
     kicks()
+    turnovers()
 
 
 def kicks() -> None:
@@ -98,5 +106,17 @@ def kicks() -> None:
     print(f"e3_kicks {k.height:,} rows, latest game {e3['game_date'].max()}")
 
 
+def turnovers() -> None:
+    """Episode 4: every play in the file the show's tool reads, in file order (the
+    order of the snaps within a game), with the columns the turnover tables need."""
+    e4 = pl.read_csv(KIT / "episode-4/data/plays.csv", null_values=NA, infer_schema_length=100000,
+                     columns=["season", "season_type", "week", "game_id", "game_date", "home_team", "away_team",
+                              "posteam", "qtr", "score_differential", "result", "interception", "fumble_lost",
+                              "fumbled_1_team"])
+    e4 = e4.filter((pl.col("season") < 2026) | (pl.col("week") <= E4_LAST_WEEK))
+    e4.with_row_index("ord").write_csv(DATA / "e4_plays.csv")
+    print(f"e4_plays {e4.height:,} rows, latest game {e4['game_date'].max()}")
+
+
 if __name__ == "__main__":
-    main()
+    turnovers() if sys.argv[1:] == ["e4"] else main()

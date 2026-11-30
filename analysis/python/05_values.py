@@ -1,7 +1,6 @@
 """Write the numbers the two blog posts print, as formatted text read straight from
 the committed tables, plus the rows for each chart. The posts template these values,
-so no number in a post is typed by hand. Output: output/values_establish.json and
-output/values_tush.json, which sunbirds.ai's tools/build_blog.py reads."""
+so no number in a post is typed by hand. Output: output/values_<article>.json (establish, tush, kick, turnover), which sunbirds.ai's tools/build_blog.py reads."""
 from __future__ import annotations
 
 import csv
@@ -195,12 +194,68 @@ def kick() -> dict:
     return {"values": v, "charts": charts}
 
 
+def turnover() -> dict:
+    v = {}
+    bat = {(r["count"], r["season"]): r for r in rows("e4_battle")}
+    five = ["2021", "2022", "2023", "2024", "2025"]
+    for s in five + ["2026"]:
+        for key, count in [("w", "whole game"), ("c", "within 8")]:
+            r = bat[(count, s)]
+            v |= {f"{key}{s}_r": pct(r["rate"]), f"{key}{s}_n": num(r["decided"]), f"{key}{s}_k": num(r["fewer_won"]),
+                  f"{key}{s}_lo": pct(r["lo"]), f"{key}{s}_hi": pct(r["hi"]), f"{key}{s}_eq": num(r["equal"]),
+                  f"{key}{s}_dr": num(r["drawn"]), f"{key}{s}_g": num(r["games"])}
+    for key, count in [("w", "whole game"), ("c", "within 8")]:
+        rates = [float(bat[(count, s)]["rate"]) for s in five]
+        v |= {f"{key}_min": pct(min(rates)), f"{key}_max": pct(max(rates)),
+              f"{key}_five_n": num(sum(int(bat[(count, s)]["decided"]) for s in five)),
+              f"{key}_five_eq": num(sum(int(bat[(count, s)]["equal"]) for s in five)),
+              f"{key}_five_r": pct(sum(int(bat[(count, s)]["fewer_won"]) for s in five)
+                                   / sum(int(bat[(count, s)]["decided"]) for s in five))}
+    for r, key in zip(rows("e4_margin"), ["m1", "m2", "m3"]):
+        v |= {f"{key}_r": pct(r["rate"]), f"{key}_n": num(r["decided"]), f"{key}_lo": pct(r["lo"]), f"{key}_hi": pct(r["hi"])}
+    md = {r["estimate"]: r for r in rows("e4_models")}
+    names = [("prim", "primary: one fewer early turnover"), ("nostr", "contrast: early, without team strength"),
+             ("whole", "contrast: whole-game turnovers in place of early"),
+             ("luck", "check: one fewer lost fumble, same fumbles"), ("hold", "holdout 2026: one fewer early turnover")]
+    for key, name in names:
+        r = md[name]
+        v |= {key: pct(r["theta"]), f"{key}_lo": pct(r["lo"]), f"{key}_hi": pct(r["hi"]), f"{key}_teams": num(r["teams"]),
+              f"{key}_games": num(r["games"]), f"{key}_loo_min": pct(r["loo_min"]), f"{key}_loo_max": pct(r["loo_max"]),
+              f"{key}_edge": p(float(r["theta"]) - 0.5), f"{key}_edge_lo": p(float(r["lo"]) - 0.5),
+              f"{key}_edge_hi": p(float(r["hi"]) - 0.5)}
+    rec = rows("e4_recovery")
+    rf = [r for r in rec if r["season"] in five]
+    v |= {"rec_min": pct(min(float(r["rate"]) for r in rf)), "rec_max": pct(max(float(r["rate"]) for r in rf)),
+          "rec_fum": num(sum(int(r["fumbles"]) for r in rf)), "rec_lost": num(sum(int(r["lost"]) for r in rf)),
+          "rec_all": pct(sum(int(r["lost"]) for r in rf) / sum(int(r["fumbles"]) for r in rf))}
+    for r in rec:
+        v[f"rec{r['season']}"] = pct(r["rate"])
+    oe = rows("e4_odd_even")[0]
+    two = lambda x: f"{float(x):.2f}".replace("-", "−")  # noqa: E731
+    v |= {"oe_r": two(oe["r"]), "oe_lo": two(oe["lo"]), "oe_hi": two(oe["hi"]), "oe_n": num(oe["team_seasons"]),
+          "oe_odd": pct(oe["mean_odd"]), "oe_even": pct(oe["mean_even"])}
+    cov = {r["games"]: r for r in rows("e4_early_cover")}
+    c5 = cov["2021 to 2025"]
+    v |= {"early_share": pct(c5["early_share"], 0), "early_n": num(c5["early"]), "tov_n": num(c5["turnovers"]),
+          "never9": num(c5["never_led_by_9"]), "dec_n": num(c5["decided"]),
+          "early_share26": pct(cov["2026"]["early_share"], 0)}
+    charts = {
+        "models": [{"label": lab, "est": f100(md[name]["theta"]), "lo": f100(md[name]["lo"]), "hi": f100(md[name]["hi"])}
+                   for lab, name in [("Early turnovers, with team strength (headline)", names[0][1]),
+                                     ("Early turnovers, without team strength", names[1][1]),
+                                     ("Whole-game turnovers, with team strength", names[2][1]),
+                                     ("Lost fumbles, same number of fumbles", names[3][1]),
+                                     ("Early turnovers, 2026 so far", names[4][1])]],
+    }
+    return {"values": v, "charts": charts}
+
+
 def main() -> None:
     rec = json.loads((OUT / "reconcile.json").read_text())
     by = rec["by_episode"]
     # Articles 1 and 2 report their own pair of pipelines; article 3 reports its own.
     pair = {"tables": by["e1"]["tables"] + by["e2"]["tables"], "cells": by["e1"]["cells"] + by["e2"]["cells"]}
-    for name, build, r in [("establish", establish, pair), ("tush", tush, pair), ("kick", kick, by["e3"])]:
+    for name, build, r in [("establish", establish, pair), ("tush", tush, pair), ("kick", kick, by["e3"]), ("turnover", turnover, by["e4"])]:
         d = build()
         d["values"] |= {"rec_tables": str(r["tables"]), "rec_cells": f"{r['cells']:,}"}
         (OUT / f"values_{name}.json").write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n")

@@ -15,3 +15,4 @@ docs/episode-3/walkthrough/
 docs/episode-4/walkthrough/
 # the browser shell writes zsh completion caches beside its .zshrc
 episode-*/browser-shell/zsh/.zcompdump*
+run-next.sh

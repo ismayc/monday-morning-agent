@@ -40,6 +40,12 @@ mh_rd <- function(n1, m1, n0, m0) {
   sum(w * (m1[ok] - m0[ok])) / sum(w)
 }
 
+fisher_r <- function(x, y) {
+  r <- cor(x, y)
+  h <- Z / sqrt(length(x) - 3)
+  c(r, tanh(atanh(r) - h), tanh(atanh(r) + h))
+}
+
 jackknife <- function(full, loo) {
   g <- length(loo)
   se <- sqrt((g - 1) / g * sum((loo - mean(loo))^2))

@@ -41,3 +41,13 @@ def test_logistic_recovers_a_saturated_log_odds():
     y = np.array([1.0, 0, 0, 0, 1, 1, 1, 0])
     b, _ = lib.logistic(X, y)
     assert b[0] == pytest.approx(np.log(1 / 3)) and b[1] == pytest.approx(np.log(3) - np.log(1 / 3))
+
+
+def test_fisher_r_matches_scipy():
+    from scipy import stats
+    x = np.array([0.1, 0.4, 0.35, 0.8, 0.5, 0.9, 0.2, 0.65, 0.3, 0.7])
+    y = np.array([0.3, 0.2, 0.5, 0.7, 0.4, 0.6, 0.1, 0.9, 0.45, 0.5])
+    r, lo, hi = lib.fisher_r(x, y)
+    ref = stats.pearsonr(x, y)
+    ci = ref.confidence_interval(0.95)
+    assert r == pytest.approx(ref.statistic) and lo == pytest.approx(ci.low) and hi == pytest.approx(ci.high)

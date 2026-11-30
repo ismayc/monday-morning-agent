@@ -196,6 +196,18 @@ article say that turnovers that came down to chance moved results by about that
 much. Otherwise the article says the plays cannot separate a turnover's effect
 from the team that made it.
 
+Decided November 30, 2026, while writing the code and before the first run, so not
+informed by any result:
+
+- The holdout is 2026 through week 11. Week 12's Monday night game had not been played
+  on November 30, so week 11 was the latest complete week.
+- Team strength is computed once from the whole season, so each leave-one-team-out fit
+  changes the games, not the covariate.
+- A drawn game counts half a win in team strength, as this plan says. Article 1's code
+  dropped drawn games from strength instead; there are 5 drawn games in this file.
+- Each step-3 and step-4 estimate is the win chance of the team with one fewer (early
+  turnover, or lost fumble with fumbles held fixed), so the two read the same way.
+
 ## Added during the analysis, after the plan above
 
 Each of these was added after results were visible, so read them as exploration.

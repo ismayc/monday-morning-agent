@@ -65,6 +65,14 @@ def mh_rd(rows: list[tuple[float, float, float, float]]) -> float:
     return num / den
 
 
+def fisher_r(x: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
+    """Pearson correlation with its 95% Fisher z interval."""
+    n = len(x)
+    r = float(np.corrcoef(x, y)[0, 1])
+    h = Z / math.sqrt(n - 3)
+    return (r, math.tanh(math.atanh(r) - h), math.tanh(math.atanh(r) + h))
+
+
 def jackknife(full: float, loo: list[float]) -> tuple[float, float, float]:
     """Delete-one-cluster standard error and 95% t interval around the full estimate."""
     g = len(loo)

@@ -18,3 +18,8 @@ test_that("newton matches glm", {
   expect_equal(unname(f$b), unname(coef(g)), tolerance = 1e-8)
   expect_equal(unname(f$se), unname(sqrt(diag(vcov(g)))), tolerance = 1e-6)
 })
+test_that("fisher r matches cor.test", {
+  x <- c(.1, .4, .35, .8, .5, .9, .2, .65, .3, .7); y <- c(.3, .2, .5, .7, .4, .6, .1, .9, .45, .5)
+  ct <- cor.test(x, y)
+  expect_equal(fisher_r(x, y), unname(c(ct$estimate, ct$conf.int)), tolerance = 1e-10)
+})

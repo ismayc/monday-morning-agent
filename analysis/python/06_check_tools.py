@@ -44,9 +44,21 @@ def main() -> int:
             r = seasons[(row["season"], key)]
             if (row[arm]["attempts"], row[arm]["made"], row["games"]) != (int(r["attempts"]), int(r["made"]), int(r["games"])):
                 fails.append(f"episode 3 {row['season']} {key}: tool {row[arm]} against table {r['attempts']}, {r['made']}")
+    # Episode 4: every season row of the battle, whole game and --close 8, as the show printed them.
+    battle = {(r["count"], r["season"]): r for r in csv.DictReader((OUT / "e4_battle.csv").open())}
+    n4 = 0
+    for count, args in [("whole game", []), ("within 8", ["--close", "8"])]:
+        for row in tool("episode-4", "--battle", "turnover", *args)["rows"]:
+            r = battle[(count, row["season"])]
+            n4 += 1
+            got = (row["games"], row["decided"], row["fewerWon"], row["equal"], row["drawn"], row["events"])
+            want = tuple(int(r[c]) for c in ("games", "decided", "fewer_won", "equal", "drawn", "events"))
+            if got != want:
+                fails.append(f"episode 4 {count} {row['season']}: tool {got} against table {want}")
     for f in fails:
         print(f)
-    print("TOOLS", "FAILED" if fails else f"PASSED: the tables match the show's tools on 6 views and {len(t['rows'])} kick seasons")
+    print("TOOLS", "FAILED" if fails else f"PASSED: the tables match the show's tools on 6 views, {len(t['rows'])} kick seasons, "
+          f"and {n4} turnover-battle seasons")
     return 1 if fails else 0
 
 
