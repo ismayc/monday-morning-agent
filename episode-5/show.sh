@@ -10,11 +10,12 @@
 #   ./show.sh verify            analyst.md, checker.md, the boundaries, and the chart standard against their frozen hashes
 #   ./show.sh run "<claim>"     the agent, one claim, as run-analyst.sh runs it, the fact-checker after it
 #   ./show.sh declined          the log of everything the agent has declined, one line each, newest last
+#   ./show.sh sheets            the five-season sheet, then (after Return) this season's, each opened
 #   ./show.sh prove "<claim>"   the fingerprints of every entry, every spec, and the boundaries, the run, the fingerprints again
 #
 # Each underlying command is printed on its own line, after a "$ ", before it runs, so
 # the real tool line is still on screen. Nothing here is new: every line is one that
-# run-analyst.sh, query-plays.mjs, or rehearse.sh already runs.
+# run-analyst.sh, query-plays.mjs, season-sheet.mjs, or rehearse.sh already runs.
 #
 # The environment passes through. ANALYST_DICT_DIR, ANALYST_CHART_DIR, ANALYST_LOG_DIR,
 # ANALYST_BOUNDARY_LOG, and ANALYST_NO_OPEN mean what they mean in run-analyst.sh, so a
@@ -90,6 +91,15 @@ case "${1:-}" in
       console.log(`    declined: ${r.declined}`) })
     console.log(`${lines.length} declined, in ${process.argv[1]}`)' "$LOG"
     ;;
+  sheets)
+    open=(--open)
+    [ -n "${ANALYST_NO_OPEN:-}" ] && open=()
+    show "node ./season-sheet.mjs${open:+ --open}" node ./season-sheet.mjs ${open[@]+"${open[@]}"}
+    if [ -t 0 ]; then
+      read -r -p "Return for this season's sheet (2026)... " _
+    fi
+    show "node ./season-sheet.mjs --seasons 2026${open:+ --open}" node ./season-sheet.mjs --seasons 2026 ${open[@]+"${open[@]}"}
+    ;;
   prove)
     claim prove "${2:-}"
     fingerprints
@@ -99,5 +109,5 @@ case "${1:-}" in
     exit "$st"
     ;;
   *)
-    sed -n '2,13p' "$0"; exit 64 ;;
+    sed -n '2,14p' "$0"; exit 64 ;;
 esac

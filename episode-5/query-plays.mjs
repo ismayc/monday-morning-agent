@@ -359,7 +359,9 @@ if (plays.length === 0) fail(`no plays for seasons ${compact(seasons)}. The file
 step(type === 'ALL' ? 'season type: regular season and playoffs' : `season type: ${type} only`,
   type === 'ALL' ? null : p => p[col.season_type] === type)
 step(weeks ? `weeks: ${compact(weeks)}` : 'weeks: all', weeks ? p => weeks.has(+p[col.week]) : null)
-if (plays.length === 0) fail(`no plays for weeks ${compact(weeks)} in seasons ${compact(seasons)}. A week that has not been played has no plays, and this tool does not project one.`)
+if (plays.length === 0) fail(weeks
+  ? `no plays for weeks ${compact(weeks)} in seasons ${compact(seasons)}${type === 'ALL' ? '' : `, ${type} only`}. A week that has not been played has no plays, and this tool does not project one.`
+  : `no ${type === 'POST' ? 'playoff' : type === 'REG' ? 'regular-season' : ''} plays in seasons ${compact(seasons)}. Games that have not been played have no plays, and this tool does not project one.`)
 
 const weeksSeen = {}
 let lastDate = ''

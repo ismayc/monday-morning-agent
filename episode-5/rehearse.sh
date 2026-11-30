@@ -22,7 +22,7 @@
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
-FROZEN=(analyst.md analyst-outline.md checker.md query-plays.mjs run-analyst.sh check-ruling.sh show.sh show-run.mjs render-run.mjs slim-data.mjs fetch-data.sh ../boundaries/BOUNDARIES.md ../charts/STANDARD.md ../charts/render-chart.mjs)
+FROZEN=(analyst.md analyst-outline.md checker.md query-plays.mjs run-analyst.sh check-ruling.sh show.sh show-run.mjs render-run.mjs slim-data.mjs fetch-data.sh season-sheet.mjs ../boundaries/BOUNDARIES.md ../charts/STANDARD.md ../charts/render-chart.mjs)
 RCHARTS="$DIR/rehearsal-runs/charts"
 
 copy_dictionary() {   # $1 dictionary folder: the real entries, fourth-down-go included
