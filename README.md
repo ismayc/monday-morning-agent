@@ -510,6 +510,91 @@ A game is decided when the two teams' counts differ and the game was not drawn. 
 analyst's ruling, the fact-checker's check, and the chart are added here after the show on
 November 23, 2026.
 
+## Episode 5: "Coaches play it too safe on fourth down."
+
+The fan's version, the one the agent is handed, is "Coaches are cowards on fourth down."
+It cannot be answered as it is asked, because it is three things at once: a count (how
+often teams went for it), a verdict on people (cowards), and under the verdict, advice
+(they should go more). The plays settle the count: teams went for it on about one fourth
+down in five in every season since 2021. No number settles the other two. So this episode
+the agent's limits are written down once, in `boundaries/BOUNDARIES.md`: six numbered
+boundaries that both agents read. The analyst declines by number and answers the rest, the
+fact-checker rejects a ruling that crosses one, and the runner writes every decline to a
+log that a person reads. The dictionary gains a fourth kind of entry, a choice, and the tool
+a sixth question, `--choice`. Everything else is in `episode-5/`.
+
+### The pages
+
+- **The short version with no code:** https://ismayc.github.io/monday-morning-agent/episode-5/
+- **The six boundaries, one per keypress, each with a real decline from rehearsal:** https://ismayc.github.io/monday-morning-agent/episode-5/boundaries.html
+- **The words (fourth-down decision, the go rate, boundary, the Declined line, the log, Counted, and the rest):** https://ismayc.github.io/monday-morning-agent/episode-5/#terms
+- **The boundaries:** [`boundaries/BOUNDARIES.md`](boundaries/BOUNDARIES.md), and the log, `boundaries/declined.jsonl`
+- **The dictionary, all four kinds of entry:** [`dictionary/`](dictionary/)
+- **Appendix, the season sheets:** published to `docs/episode-5/` after the show on December 7, 2026
+
+### The kit
+
+| File | What it is |
+|---|---|
+| `analyst.md` | The analyst's policy: the same ten sections as episode 4's. New: the boundaries are appended and declined by number; six kinds of question; four kinds of entry and rule 6 for a choice; the claim as a count, a verdict, and advice; like-for-like weeks for a season in progress; a Declined line and a fifth ruling word, Counted. Ten parts, under 550 words above the commands |
+| `analyst-outline.md` | The ten headings, one line each |
+| `claim.txt` | The episode's claim, one line, in the fan's words: `run-analyst.sh` reads it when no claim is given |
+| `checker.md` | The fact-checker's policy: episode 4's four checks and a fifth, Boundaries. A sentence that crosses a boundary is a finding. A check in seven parts under 400 words |
+| `check-ruling.sh` | The second agent, as in episode 4, with the boundaries appended. Exit 0 for CONFIRMED or CONFIRMED WITH A NOTE, 74 for REJECTED, 65 for no verdict |
+| `query-plays.mjs` | The one tool. Episode 4's five questions, plus `--choice NAME` (season by season, how often the team made the defined choice, per game, and how often it worked), with `--by score`, `--by distance`, `--by field`, `--by team`, `--close N`, and `--quarters`. A season or week with no plays stops it: "this tool does not project one" |
+| `run-analyst.sh` | The runner: episode 4's two agents and checks, the boundaries appended to both, a Declined line required (sent back once, then exit 75), and one line in `../boundaries/declined.jsonl` for every ruling that declines something. `ANALYST_BOUNDARY_LOG` moves the log for a rehearsal |
+| `show-run.mjs`, `render-run.mjs` | The live view and the run page. The page shows the choice tables and opens with a pink Declined box |
+| `season-sheet.mjs` | The appendix: the go rate in seven reads, the chart drawn by the renderer, and the verdict "Counted" by a rule printed on the page |
+| `data/plays.csv` | The plays: 2021 through 2025 complete, 2026 as far as it has been published, 42 columns |
+| `slim-data.mjs`, `fetch-data.sh` | How that file is made from the raw seasons |
+| `rehearse.sh` | `tool`, `claims`, `verify`, `freeze`, `reset`: the rehearsal beats, all writing into `rehearsal-runs/`, never into `../dictionary`, `../charts`, or the real log |
+| `rehearse.sha256` | The frozen hashes of 15 files. `./rehearse.sh verify` checks each file against it |
+| `show.sh` | The on-air commands, one word each: `search`, `go`, `score`, `distance`, `verify`, `run "<claim>"`, `declined`, `sheets`, `prove "<claim>"` |
+
+### Run it
+
+```
+cd monday-morning-agent/episode-5
+
+# the go rate, five seasons and this one, from the entry on file
+node ./query-plays.mjs --choice fourth-down-go --seasons 2021-2026
+
+# what is inside it: by the score at the snap, by the yards to go, close and early
+node ./query-plays.mjs --choice fourth-down-go --seasons 2021-2026 --by score
+node ./query-plays.mjs --choice fourth-down-go --seasons 2021-2026 --by distance
+node ./query-plays.mjs --choice fourth-down-go --seasons 2021-2026 --close 8 --quarters 1-3
+
+# both agents, into scratch folders and a scratch log, so the real ones stay as they are
+export ANALYST_DICT_DIR=$(mktemp -d) ANALYST_CHART_DIR=$(mktemp -d) ANALYST_BOUNDARY_LOG=$(mktemp)
+./run-analyst.sh "Coaches are cowards on fourth down."
+
+# a claim that is all boundary: declined by number, with no tool call
+./run-analyst.sh "At this pace, how many fourth-down tries will the league finish this season with?"
+```
+
+In rehearsal on November 23, 2026, a run of the episode's claim with both agents took 52 to
+81 seconds, and a claim that is all boundary 17 to 26.
+
+### What the numbers say
+
+The go rate by hand, from `dictionary/fourth-down-go.json` (on fourth down, a rush or a
+pass, out of every rush, pass, punt, or field goal attempt), regular season and playoffs,
+read on December 1, 2026:
+
+| Season | Decisions | Went for it | Go rate | Per game | Converted |
+|---|---|---|---|---|---|
+| 2021 | 3,981 | 825 | 20.7% | 2.89 | 53.5% |
+| 2022 | 4,068 | 767 | 18.9% | 2.70 | 51.5% |
+| 2023 | 4,222 | 833 | 19.7% | 2.92 | 52.0% |
+| 2024 | 3,997 | 815 | 20.4% | 2.86 | 57.1% |
+| 2025 | 3,997 | 931 | 23.3% | 3.27 | 55.2% |
+| 2026, weeks 1 to 12 | 2,573 | 511 | 19.9% | 2.85 | 53.6% |
+
+Over the same weeks 1 to 12, 2026's 19.9% sits below 2025's 22.8% and above 2021 to 2024
+(18.1% to 19.7%). From 2021 to 2025, a team trailing by 9 or more went for it on 38.1% to
+41.4% of its fourth downs, a team within 8 points on 15.2% to 19.7%. The analyst's ruling, the fact-checker's
+check, the chart, and the log line are added here after the show on December 7, 2026.
+
 ## Across the episodes
 
 ### What this agent does not do

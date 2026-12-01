@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>Link preview source</title>
+<!-- Source for og-image.png (1200x630), episode 5's link preview. Re-render: serve docs/
+     locally (python3 -m http.server 8793), then with a throwaway profile:
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=/tmp/og-profile \
+         --window-size=1200,630 --hide-scrollbars --screenshot=og-image.png http://127.0.0.1:8793/episode-5/og-image.html
+     Needs the network once, for the Barlow fonts. The numbers are the go rate, from
+     episode-5/query-plays.mjs (--choice fourth-down-go --seasons 2021-2026, run December 1,
+     2026): teams went for it on 20.7, 18.9, 19.7, 20.4, and 23.3 percent of fourth-down
+     decisions in 2021 through 2025. No ruling and no check: both are held back until the
+     episode airs on December 7, 2026. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../sheet.css">
+<style>
+  html,body{margin:0}
+  body{width:1200px;height:630px;overflow:hidden;position:relative}
+  .pad{position:absolute;inset:0;padding:34px 60px}
+  .who{font-family:var(--display);font-weight:600;font-size:30px;border-bottom:4px solid var(--ink);padding-bottom:8px;display:flex;justify-content:space-between}
+  .who span:last-child{font-weight:500}
+  h1{margin-top:18px;font-size:72px;max-width:none;line-height:.95;white-space:nowrap}
+  .said{margin-top:14px;font-family:var(--display);font-weight:600;font-size:46px;line-height:1.04;max-width:none}
+  .parts{margin-top:24px;display:grid;grid-template-columns:1fr 1fr 1fr;border:3px solid var(--ink);background:#fff}
+  .parts>div{padding:14px 18px 14px}
+  .parts>div+div{border-left:3px solid var(--ink)}
+  .parts .k{font-family:var(--text);font-weight:500;font-size:17px;padding:1px 8px;border:2px solid var(--ink)}
+  .c .k{background:var(--yellow)} .x .k{background:var(--pink)}
+  .parts h3{margin-top:10px;font-family:var(--display);font-weight:700;font-size:30px;line-height:1}
+  .parts p{margin-top:6px;font-size:20px;line-height:1.25;max-width:none}
+  .line{grid-column:1/-1;border-top:3px solid var(--ink);border-left:0!important;padding:4px 20px 0;background:var(--sheet)}
+  .line svg{width:100%;height:auto;display:block}
+</style>
+<div class="pad">
+  <div class="who"><span>The Monday Morning Agent</span><span>Episode 5, December 7, 2026</span></div>
+  <h1>"Coaches play it too safe on fourth down."</h1>
+  <p class="said">One claim, three parts. The plays settle one.</p>
+  <div class="parts">
+    <div class="c"><span class="k">a count</span><h3>How often teams went for it</h3><p>Counted.</p></div>
+    <div class="x"><span class="k">a verdict on people</span><h3>"Coaches are cowards"</h3><p>Declined: boundary 4.</p></div>
+    <div class="x"><span class="k">advice</span><h3>"Go for it more"</h3><p>Declined: boundary 2.</p></div>
+    <div class="line">
+      <svg viewBox="0 0 1080 112">
+        <rect width="1080" height="112" fill="#fcfcfa"/>
+        <line x1="20" x2="1060" y1="40" y2="40" stroke="#14171a" stroke-width="3"/>
+        <g stroke="#14171a" stroke-width="3"><line x1="20" x2="20" y1="30" y2="50"/><line x1="540" x2="540" y1="30" y2="50"/><line x1="1060" x2="1060" y1="30" y2="50"/></g>
+        <g font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#4a5058" text-anchor="middle"><text x="20" y="20" text-anchor="start">0%</text><text x="540" y="20">50%</text><text x="1060" y="20" text-anchor="end">100%</text></g>
+        <rect x="216.6" y="28" width="45.8" height="24" fill="#ffe14d" stroke="#14171a" stroke-width="2.5"/>
+        <text x="20" y="84" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="27" fill="#14171a">Teams went for it on 18.9 to 23.3% of fourth-down decisions, 2021 to 2025.</text>
+        <text x="20" y="108" font-family="Barlow, Arial, sans-serif" font-size="20" fill="#4a5058">About one in five. No number says whether that is too few.</text>
+      </svg>
+    </div>
+  </div>
+</div>
