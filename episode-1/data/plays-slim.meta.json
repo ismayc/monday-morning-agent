@@ -20,7 +20,7 @@
     "qb_spike",
     "score_differential"
   ],
-  "plays": 278344,
+  "plays": 278520,
   "source": "https://github.com/nflverse/nflverse-data/releases/tag/pbp",
   "espnGames": []
 }
