@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Link preview source</title>
+<!-- Source for og-image.png (1200x630), the link preview of episode-6/mailbag.html.
+     Re-render: serve docs/ locally (python3 -m http.server 8794), then with a throwaway
+     profile:
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=/tmp/og-profile \
+         --window-size=1200,630 --hide-scrollbars --screenshot=og-image.png http://127.0.0.1:8794/episode-6/og-image.html
+     Needs the network once, for the Barlow fonts. The six choices are the ON24 poll's,
+     word for word (mailbag.html). No numbers: they belong to the episode. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../sheet.css">
+<style>
+  html,body{margin:0}
+  body{width:1200px;height:630px;overflow:hidden;position:relative}
+  .pad{position:absolute;inset:0;padding:34px 60px}
+  .who{font-family:var(--display);font-weight:600;font-size:30px;border-bottom:4px solid var(--ink);padding-bottom:8px;display:flex;justify-content:space-between}
+  .who span:last-child{font-weight:500}
+  h1{margin-top:18px;font-size:70px;max-width:none;line-height:.95;white-space:nowrap}
+  .said{margin-top:12px;font-family:var(--display);font-weight:600;font-size:36px;line-height:1.05;max-width:none}
+  .ballot{margin-top:22px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .c{border:3px solid var(--ink);background:#fff;display:grid;grid-template-columns:58px 1fr;height:112px}
+  .c>b{font-family:var(--display);font-weight:700;font-size:46px;background:var(--yellow);border-right:3px solid var(--ink);display:flex;align-items:center;justify-content:center}
+  .c>div{padding:10px 14px;font-family:var(--display);font-weight:700;font-size:28px;line-height:1.04;display:flex;align-items:center}
+  .c.own{border-style:dashed}.c.own>b{background:var(--pink)}
+</style>
+<div class="pad">
+  <div class="who"><span>The Monday Morning Agent</span><span>Episode 6, January 11, 2027</span></div>
+  <h1>The mailbag: which takes?</h1>
+  <p class="said">Pick the pundit takes the agent sorts. Or send your own.</p>
+  <div class="ballot">
+    <div class="c"><b>A</b><div>"Home-field advantage is dead."</div></div>
+    <div class="c"><b>B</b><div>"You have to run the ball to win in December."</div></div>
+    <div class="c"><b>C</b><div>"Thursday night games are sloppy."</div></div>
+    <div class="c"><b>D</b><div>"Teams pass too much on third and short."</div></div>
+    <div class="c"><b>E</b><div>"The shotgun has killed the running game."</div></div>
+    <div class="c own"><b>F</b><div>Other: your own take, in the chat.</div></div>
+  </div>
+</div>
