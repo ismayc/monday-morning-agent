@@ -129,7 +129,7 @@ these choices, and says which. A rejected entry is not a definition.
 |---|---|---|
 | [`tush-push`](tush-push.json) | 2026-10-26, by the analyst, episode 2, on air | The quarterback takes the snap under center with one yard or less to go and runs straight ahead, with teammates pushing him from behind. In these plays it is any run by the team's primary passer, not from shotgun, with one yard or less to go, on any down. |
 | [`field-goal`](field-goal.json) | 2026-10-26, by Chester, before episode 3; words revised 2026-12-03 | Any field goal attempt from 18 to 70 yards: every attempt on file from 2021 to 2025, and all but one in 2026. The first kick entry, so the trend of every kick can be read by hand before the agent writes its own entry on air. |
-| [`long-field-goal`](long-field-goal.json) | 2026-11-09, by the analyst, episode 3, on air | The long field goal, the kick fans mean when they say kickers now make kicks that used to be out of range. In these plays it is any field goal attempt from 50 yards or more, out to the longest attempt on file. Compared with every other attempt, 18 to 49 yards. |
+| [`long-field-goal`](long-field-goal.json) | 2026-11-09, by the analyst, episode 3, on air; words revised 2026-12-03 | The long field goal, the kick fans mean when they say kickers now make kicks that used to be out of range. In these plays it is any field goal attempt from 50 yards or more, out to 70 yards (through 2025, the longest attempt on file). Compared with every other attempt, 18 to 49 yards. |
 | [`turnover`](turnover.json) | 2026-11-09, by Chester, before episode 4 | A turnover: the team with the ball gave it away, by a pass the other team intercepted or by a fumble the other team recovered, charged to the team that had the ball. The first event entry, so the turnover battle can be read by hand before the agents run. |
 
 The entry is committed exactly as the agent wrote it on air on October 26, 2026,
@@ -149,10 +149,12 @@ they now say what the rule does. No count from 2021 to 2025 changes, and nothing
 in episode 3 changes. The `--trend field-goal` row for 2026 now has one kick in the other
 group, and its gap column compares the 751 defined kicks with that one miss; read it as
 one kick, not as a gap. The `long-field-goal` entry (50 to 70 yards) also leaves the
-71-yard kick out, though its words say "out to the longest attempt on file"; it stays
-as the agent wrote it on air.
+71-yard kick out. Its words said "out to the longest attempt on file", and the same day
+they were revised the same way: "out to 70 yards", with the 2026 kick named. Its rule,
+its date, and the rest of its words are the agent's, as written on air;
+`episode-3/examples/` keeps the entry exactly as it was written.
 
-The `long-field-goal` entry is committed as the agent wrote it on air on November 9,
+The `long-field-goal` entry was committed as the agent wrote it on air on November 9,
 2026 (`episode-3/examples/04-run-on-screen.txt`), after the tool refused the trend of
 an entry that did not exist. The agent chose 50 yards as the line, the same line the
 chart standard's third distance band starts at, and named the kicks a coach never

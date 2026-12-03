@@ -3,7 +3,7 @@
   "kind": "kick",
   "written": "2026-11-09",
   "by": "the analyst, episode 3",
-  "plainWords": "The long field goal, the kick fans mean when they say kickers now make kicks that used to be out of range. In these plays it is any field goal attempt from 50 yards or more, out to the longest attempt on file.",
+  "plainWords": "The long field goal, the kick fans mean when they say kickers now make kicks that used to be out of range. In these plays it is any field goal attempt from 50 yards or more, out to 70 yards. Through 2025 that reaches the longest attempt on file; in 2026 one attempt, a 71-yard miss in week 11, is longer and is left out.",
   "rules": {
     "distanceMin": 50,
     "distanceMax": 70
