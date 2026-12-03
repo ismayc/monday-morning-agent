@@ -495,7 +495,8 @@ In rehearsal on November 9, 2026, a run with both agents took 74 to 115 seconds.
 ### What the numbers say
 
 The battle by hand, from `dictionary/turnover.json` (an interception or a lost fumble,
-charged to the team with the ball), regular season and playoffs, read on November 23, 2026:
+charged to the team with the ball), regular season and playoffs, read on November 23, 2026,
+and again on December 3, 2026, through week 12 of 2026 (no complete season changed):
 
 | Season | Games | Decided | The team with fewer won | Rate | Equal counts | Turnovers per game |
 |---|---|---|---|---|---|---|
@@ -504,7 +505,7 @@ charged to the team with the ball), regular season and playoffs, read on Novembe
 | 2023 | 285 | 226 | 167 | 73.9% | 59 | 2.64 |
 | 2024 | 285 | 208 | 161 | 77.4% | 77 | 2.42 |
 | 2025 | 285 | 216 | 168 | 77.8% | 68 | 2.34 |
-| 2026, weeks 1 to 11 | 162 | 112 | 86 | 76.8% | 49 | 2.54 |
+| 2026, weeks 1 to 12 | 179 | 123 | 96 | 78.0% | 55 | 2.54 |
 
 A game is decided when the two teams' counts differ and the game was not drawn. The
 analyst's ruling, the fact-checker's check, and the chart are added here after the show on

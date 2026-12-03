@@ -3,11 +3,11 @@
   "kind": "kick",
   "written": "2026-10-26",
   "by": "Chester, before episode 3",
-  "plainWords": "Any field goal attempt, from the shortest on file to the longest.",
+  "plainWords": "Any field goal attempt from 18 to 70 yards. From 2021 to 2025 that is every attempt on file; in 2026 one attempt, a 71-yard miss in week 11, is longer and is left out.",
   "rules": {
     "distanceMin": 18,
     "distanceMax": 70
   },
-  "comparedWith": "nothing; every field goal attempt is in the defined group, so the other group is empty",
+  "comparedWith": "every other field goal attempt: none from 2021 to 2025, and one in 2026 (the 71-yard miss), too few to compare",
   "cannotSee": "the wind, the surface, the snap and the hold, or whether a timeout was called to ice the kicker"
 }

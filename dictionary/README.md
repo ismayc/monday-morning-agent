@@ -128,7 +128,7 @@ these choices, and says which. A rejected entry is not a definition.
 | Entry | Written | Plain words |
 |---|---|---|
 | [`tush-push`](tush-push.json) | 2026-10-26, by the analyst, episode 2, on air | The quarterback takes the snap under center with one yard or less to go and runs straight ahead, with teammates pushing him from behind. In these plays it is any run by the team's primary passer, not from shotgun, with one yard or less to go, on any down. |
-| [`field-goal`](field-goal.json) | 2026-10-26, by Chester, before episode 3 | Any field goal attempt, from the shortest on file to the longest (18 to 70 yards). The first kick entry, so the trend of every kick can be read by hand before the agent writes its own entry on air. |
+| [`field-goal`](field-goal.json) | 2026-10-26, by Chester, before episode 3; words revised 2026-12-03 | Any field goal attempt from 18 to 70 yards: every attempt on file from 2021 to 2025, and all but one in 2026. The first kick entry, so the trend of every kick can be read by hand before the agent writes its own entry on air. |
 | [`long-field-goal`](long-field-goal.json) | 2026-11-09, by the analyst, episode 3, on air | The long field goal, the kick fans mean when they say kickers now make kicks that used to be out of range. In these plays it is any field goal attempt from 50 yards or more, out to the longest attempt on file. Compared with every other attempt, 18 to 49 yards. |
 | [`turnover`](turnover.json) | 2026-11-09, by Chester, before episode 4 | A turnover: the team with the ball gave it away, by a pass the other team intercepted or by a fumble the other team recovered, charged to the team that had the ball. The first event entry, so the turnover battle can be read by hand before the agents run. |
 
@@ -137,6 +137,20 @@ in the run `episode-2/examples/04-run-on-screen.txt` shows. Three rehearsal runs
 had chosen two or fewer yards to go; the agent on air chose one yard or less, and
 that is the definition every later ruling cites. A different definition is a new
 entry with a new name.
+
+**Revised December 3, 2026: the `field-goal` entry's words, not its rule.** The data
+refresh through week 12 of 2026 holds a 71-yard field goal attempt (week 11, Minnesota
+at San Francisco, missed), the first attempt on file longer than 70 yards. The entry's
+rule stays 18 to 70 yards, the most the tool accepts, so that kick is left out. Its old
+words, "Any field goal attempt, from the shortest on file to the longest" and, compared
+with, "nothing; every field goal attempt is in the defined group, so the other group is
+empty", were true for every season when they were written and are not true for 2026, so
+they now say what the rule does. No count from 2021 to 2025 changes, and nothing shown
+in episode 3 changes. The `--trend field-goal` row for 2026 now has one kick in the other
+group, and its gap column compares the 751 defined kicks with that one miss; read it as
+one kick, not as a gap. The `long-field-goal` entry (50 to 70 yards) also leaves the
+71-yard kick out, though its words say "out to the longest attempt on file"; it stays
+as the agent wrote it on air.
 
 The `long-field-goal` entry is committed as the agent wrote it on air on November 9,
 2026 (`episode-3/examples/04-run-on-screen.txt`), after the tool refused the trend of
