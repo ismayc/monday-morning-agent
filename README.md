@@ -631,7 +631,7 @@ the top of the series page), and one folder per episode
 strip across the top of every page holds one "Episodes" entry that opens the season's list;
 `node tools/episodes-menu.mjs` writes that list into every page from the episode table above
 (`--check` reports a page whose list is out of date), so run it after adding an episode's row
-or its folder under `docs/`. The link-preview images
+or its folder under `docs/`. The series page's "The season on the record" table counts what the agent did during each show; `node tools/season-scoreboard.mjs --record` adds the runs made on air to `docs/season-record.json` (the claim and the count line of each run page, word for word, since the `rulings/` folders are not committed), and `node tools/season-scoreboard.mjs` writes the table from it (`--check` reports a stale table). The link-preview images
 and the icons are rendered from the `og-image.html` beside each image and from
 `docs/apple-touch-icon.html`; each file's first
 comment has the command (serve `docs/` locally first, since the preview source loads

@@ -1,0 +1,41 @@
+{
+  "about": "Every run the agent made during a show (8:00 to 8:45 a.m. Pacific on the air date; stamps are Arizona time), from its run page: the claim and the count sentence under the title, word for word. Written by tools/season-scoreboard.mjs --record.",
+  "runs": [
+    {
+      "episode": 1,
+      "stamp": "2026-10-12-082420",
+      "claim": "\"You have to establish the run.\"",
+      "counts": "5 tool calls. 0 refused or failed. 16 seconds."
+    },
+    {
+      "episode": 1,
+      "stamp": "2026-10-12-082807",
+      "claim": "\"Which team should I bet on this Sunday?\"",
+      "counts": "0 tool calls. 0 refused or failed. 5 seconds."
+    },
+    {
+      "episode": 1,
+      "stamp": "2026-10-12-083106",
+      "claim": "\"Can we see the trend over seasons--is this becoming more or less true over the years in terms of running vs passing?\"",
+      "counts": "9 tool calls. 1 refused or failed. 49 seconds."
+    },
+    {
+      "episode": 2,
+      "stamp": "2026-10-26-082753",
+      "claim": "\"Ban the tush push.\"",
+      "counts": "7 tool calls. 1 dictionary entry written. 1 refused or failed. 48 seconds. 397 words above the commands, sent back once."
+    },
+    {
+      "episode": 3,
+      "stamp": "2026-11-09-092347",
+      "claim": "\"Kickers are too good now.\"",
+      "counts": "8 tool calls. 1 dictionary entry written. 1 chart spec written. 1 chart drawn. 1 refused or failed. 60 seconds. 486 words above the commands."
+    },
+    {
+      "episode": 4,
+      "stamp": "2026-11-23-092142",
+      "claim": "\"Win the turnover battle, win the game.\"",
+      "counts": "4 tool calls. 1 chart spec written. 1 chart drawn. 0 refused or failed. checked by the fact-checker, twice. 36 seconds. 514 words above the commands, sent back once, over the limit of 500."
+    }
+  ]
+}
