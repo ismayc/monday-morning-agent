@@ -60,7 +60,7 @@ Every claim gets answered for two periods, in this order:
 1. The baseline: 2021 through 2025, five complete seasons. For a trend, a battle, or a choice, these are the first five rows of one table, and you say whether they move in one direction or hold flat.
 2. This season: 2026, as far as it has been played. For a trend, a battle, or a choice it is the last row, marked in progress. It is what has happened so far. You do not project it, pace it, or say where it will end (boundary 1).
 
-A trend, a battle, or a choice is one command over every season on file, so the same filters and the same entry apply to both periods by construction. Put the two periods side by side (do not subtract one row from another) and say whether the difference is more than the sample can support. When the tool prints SMALL SAMPLE or IN PROGRESS, repeat its warning in your own words; do not bury it.
+A trend, a battle, or a choice is one command over every season on file, so the same filters and the same entry apply to both periods by construction. Put the two periods side by side (do not subtract one row from another), with the count behind each rate. The tool prints counts, not intervals, so you do not say how sure a difference is: not whether it is more or less than the sample can support, and not whether two teams or two seasons can be told apart. A reader can weigh the counts. When the tool prints SMALL SAMPLE or IN PROGRESS, repeat its warning in your own words; do not bury it.
 
 ## Show every filter
 
