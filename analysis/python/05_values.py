@@ -1,6 +1,6 @@
 """Write the numbers the two blog posts print, as formatted text read straight from
 the committed tables, plus the rows for each chart. The posts template these values,
-so no number in a post is typed by hand. Output: output/values_<article>.json (establish, tush, kick, turnover), which sunbirds.ai's tools/build_blog.py reads."""
+so no number in a post is typed by hand. Output: output/values_<article>.json (establish, tush, kick, turnover, fourth), which sunbirds.ai's tools/build_blog.py reads."""
 from __future__ import annotations
 
 import csv
@@ -250,12 +250,69 @@ def turnover() -> dict:
     return {"values": v, "charts": charts}
 
 
+def fourth() -> dict:
+    v = {}
+    five = ["2021", "2022", "2023", "2024", "2025"]
+    sea = {r["season"]: r for r in rows("e5_seasons")}
+    for s, r in sea.items():
+        v |= {f"dec{s}": num(r["decisions"]), f"try{s}": num(r["tries"]), f"go{s}": pct(r["go_rate"]),
+              f"cv{s}_k": num(r["converted"]), f"cv{s}": pct(r["conv_rate"]), f"cv{s}_lo": pct(r["lo"]), f"cv{s}_hi": pct(r["hi"])}
+    n5 = sum(int(sea[s]["tries"]) for s in five)
+    k5 = sum(int(sea[s]["converted"]) for s in five)
+    v |= {"cv_five": pct(k5 / n5), "cv_five_n": num(n5), "cv_five_k": num(k5),
+          "cv_min": pct(min(float(sea[s]["conv_rate"]) for s in five)), "cv_max": pct(max(float(sea[s]["conv_rate"]) for s in five)),
+          "go_min": pct(min(float(sea[s]["go_rate"]) for s in five)), "go_max": pct(max(float(sea[s]["go_rate"]) for s in five))}
+    raw = rows("e5_raw_change")[0]
+    v |= {"raw": signed(raw["diff"]), "raw_lo": signed(raw["lo"]), "raw_hi": signed(raw["hi"]), "rawu": p(raw["diff"]),
+          "raw_hiu": p(raw["hi"]), "raw_lou": p(-float(raw["lo"]))}
+    tags = ["1", "2", "3", "4_5", "6_9", "10_plus"]
+    mix = {r["season"]: r for r in rows("e5_mix")}
+    for s, r in mix.items():
+        n = int(r["tries"])
+        v |= {f"md{s}": f"{float(r['mean_ydstogo']):.1f}", f"long{s}": pct(int(r["tries_10_plus"]) / n),
+              f"one{s}": pct(int(r["tries_1"]) / n, 0), f"go1_{s}": pct(int(r["tries_1"]) / int(r["dec_1"])),
+              f"cv1_{s}": pct(int(r["conv_1"]) / int(r["tries_1"]))}
+    for t in tags:
+        dec = sum(int(mix[s][f"dec_{t}"]) for s in five)
+        n = sum(int(mix[s][f"tries_{t}"]) for s in five)
+        k = sum(int(mix[s][f"conv_{t}"]) for s in five)
+        v |= {f"g{t}_dec": num(dec), f"g{t}_n": num(n), f"g{t}_k": num(k), f"g{t}_r": pct(k / n), f"g{t}_go": pct(n / dec)}
+    gn = sum(int(mix[s]["goal_tries"]) for s in five)
+    v |= {"goal_n": num(gn), "goal_r": pct(sum(int(mix[s]["goal_conv"]) for s in five) / gn)}
+    ad = {r["estimate"]: r for r in rows("e5_adjusted")}
+    for s in five + ["2026"]:
+        r = ad[f"chance, {s}"] if s != "2026" else ad["holdout: chance, 2026"]
+        v |= {f"a{s}": pct(r["theta"]), f"a{s}_lo": pct(r["lo"]), f"a{s}_hi": pct(r["hi"])}
+    for key, name in [("prim", "primary: 2025 minus 2021"), ("lin", "linear trend: 2025 minus 2021"),
+                      ("mh", "Mantel-Haenszel by distance and goal: 2025 minus 2021"),
+                      ("scl", "with score and late: 2025 minus 2021"),
+                      ("h21", "holdout: 2026 minus 2021"), ("h25", "holdout: 2026 minus 2025")]:
+        r = ad[name]
+        v |= {key: signed(r["theta"]), f"{key}_lo": signed(r["lo"]), f"{key}_hi": signed(r["hi"]),
+              f"{key}_teams": num(r["teams"]), f"{key}_n": num(r["tries"])}
+    prim = ad["primary: 2025 minus 2021"]
+    part = float(raw["diff"]) - float(prim["theta"])
+    v |= {"prim_rise": p(prim["hi"]), "prim_fall": p(-float(prim["lo"])), "primu": p(prim["theta"]),
+          "mixpart": p(part), "mixshare": pct(part / float(raw["diff"]), 0)}
+    charts = {
+        "convchange": [{"label": lab, "est": f100(r["diff"] if "diff" in r else r["theta"]),
+                        "lo": f100(r["lo"]), "hi": f100(r["hi"])}
+                       for lab, r in [("Raw conversion rate", raw),
+                                      ("Distance fixed (headline)", prim),
+                                      ("One linear trend", ad["linear trend: 2025 minus 2021"]),
+                                      ("Group by group, no model", ad["Mantel-Haenszel by distance and goal: 2025 minus 2021"]),
+                                      ("Plus score and quarter", ad["with score and late: 2025 minus 2021"])]],
+    }
+    return {"values": v, "charts": charts}
+
+
 def main() -> None:
     rec = json.loads((OUT / "reconcile.json").read_text())
     by = rec["by_episode"]
     # Articles 1 and 2 report their own pair of pipelines; article 3 reports its own.
     pair = {"tables": by["e1"]["tables"] + by["e2"]["tables"], "cells": by["e1"]["cells"] + by["e2"]["cells"]}
-    for name, build, r in [("establish", establish, pair), ("tush", tush, pair), ("kick", kick, by["e3"]), ("turnover", turnover, by["e4"])]:
+    for name, build, r in [("establish", establish, pair), ("tush", tush, pair), ("kick", kick, by["e3"]), ("turnover", turnover, by["e4"]),
+                           ("fourth", fourth, by["e5"])]:
         d = build()
         d["values"] |= {"rec_tables": str(r["tables"]), "rec_cells": f"{r['cells']:,}"}
         (OUT / f"values_{name}.json").write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
