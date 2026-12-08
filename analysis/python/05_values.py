@@ -241,11 +241,11 @@ def turnover() -> dict:
           "early_share26": pct(cov["2026"]["early_share"], 0)}
     charts = {
         "models": [{"label": lab, "est": f100(md[name]["theta"]), "lo": f100(md[name]["lo"]), "hi": f100(md[name]["hi"])}
-                   for lab, name in [("Early turnovers, with team strength (headline)", names[0][1]),
-                                     ("Early turnovers, without team strength", names[1][1]),
-                                     ("Whole-game turnovers, with team strength", names[2][1]),
-                                     ("Lost fumbles, same number of fumbles", names[3][1]),
-                                     ("Early turnovers, 2026 so far", names[4][1])]],
+                   for lab, name in [("Early, with strength", names[0][1]),
+                                     ("Early, without strength", names[1][1]),
+                                     ("Whole game, with strength", names[2][1]),
+                                     ("Lost fumbles, same fumbles", names[3][1]),
+                                     ("Early, 2026 so far", names[4][1])]],
     }
     return {"values": v, "charts": charts}
 

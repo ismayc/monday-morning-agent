@@ -197,31 +197,31 @@
  "charts": {
   "models": [
    {
-    "label": "Early turnovers, with team strength (headline)",
+    "label": "Early, with strength",
     "est": 63.7564,
     "lo": 60.4084,
     "hi": 67.1044
    },
    {
-    "label": "Early turnovers, without team strength",
+    "label": "Early, without strength",
     "est": 63.1014,
     "lo": 59.9664,
     "hi": 66.2364
    },
    {
-    "label": "Whole-game turnovers, with team strength",
+    "label": "Whole game, with strength",
     "est": 68.0939,
     "lo": 65.4032,
     "hi": 70.7847
    },
    {
-    "label": "Lost fumbles, same number of fumbles",
+    "label": "Lost fumbles, same fumbles",
     "est": 65.5181,
     "lo": 58.4275,
     "hi": 72.6087
    },
    {
-    "label": "Early turnovers, 2026 so far",
+    "label": "Early, 2026 so far",
     "est": 60.7594,
     "lo": 49.7309,
     "hi": 71.7879
