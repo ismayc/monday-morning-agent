@@ -55,10 +55,19 @@ def main() -> int:
             want = tuple(int(r[c]) for c in ("games", "decided", "fewer_won", "equal", "drawn", "events"))
             if got != want:
                 fails.append(f"episode 4 {count} {row['season']}: tool {got} against table {want}")
+    # Episode 5: every season row of the fourth-down choice, conversions included, as the show printed them.
+    fourth = {r["season"]: r for r in csv.DictReader((OUT / "e5_seasons.csv").open())}
+    rows5 = tool("episode-5", "--choice", "fourth-down-go")["rows"]
+    for row in rows5:
+        r = fourth[row["season"]]
+        got = (row["decisions"], row["chosen"], row["converted"])
+        want = (int(r["decisions"]), int(r["tries"]), int(r["converted"]))
+        if got != want:
+            fails.append(f"episode 5 {row['season']}: tool {got} against table {want}")
     for f in fails:
         print(f)
     print("TOOLS", "FAILED" if fails else f"PASSED: the tables match the show's tools on 6 views, {len(t['rows'])} kick seasons, "
-          f"and {n4} turnover-battle seasons")
+          f"{n4} turnover-battle seasons, and {len(rows5)} fourth-down seasons")
     return 1 if fails else 0
 
 

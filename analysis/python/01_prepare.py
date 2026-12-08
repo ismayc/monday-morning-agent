@@ -16,9 +16,12 @@ Output, all under the gitignored data/ folder:
   e3_games.csv     games per season, as the episode 3 tool counts them
   e4_plays.csv     every play, in file order, with the turnover and score columns
                    (../episode-4/data/plays.csv, committed); 2026 through week E4_LAST_WEEK
+  e5_decisions.csv every fourth-down decision (a run, a pass, a punt, or a field goal
+                   attempt), as the episode 5 tool counts them (../episode-5/data/plays.csv,
+                   committed); 2026 through week E5_LAST_WEEK
 
-Run `python python/01_prepare.py e4` to cut only e4_plays.csv, so a refresh of the
-raw seasons cannot move the earlier articles' files.
+Run `python python/01_prepare.py e4` (or `e5`) to cut only that article's file, so a
+refresh of the raw seasons cannot move the earlier articles' files.
 """
 from __future__ import annotations
 
@@ -33,6 +36,7 @@ DATA = ROOT / "data"
 CUTOFF = "2026-11-01"  # 2026 is a holdout, through the games of this date
 E3_CUTOFF = "2026-11-16"  # article 3's holdout, through the games of this date
 E4_LAST_WEEK = 11  # article 4's holdout: 2026 through this week, the latest complete one on November 30
+E5_LAST_WEEK = 13  # article 5's holdout: 2026 through this week, the latest complete one on December 8
 NA = ["NA", ""]
 
 
@@ -90,6 +94,7 @@ def main() -> None:
     print(f"e2_short {short.height:,} rows; charted 2022-25 {short['is_qb_sneak'].is_not_null().sum():,}")
     kicks()
     turnovers()
+    fourth()
 
 
 def kicks() -> None:
@@ -118,5 +123,20 @@ def turnovers() -> None:
     print(f"e4_plays {e4.height:,} rows, latest game {e4['game_date'].max()}")
 
 
+def fourth() -> None:
+    """Episode 5: every fourth-down decision in the file the show's tool reads, with the
+    tool's own universe (a play with the ball, on fourth down, whose play_type is a run,
+    a pass, a punt, or a field goal attempt; a play wiped out by a penalty, a kneel-down,
+    and a spike have other play types, so they are not decisions)."""
+    e5 = pl.read_csv(KIT / "episode-5/data/plays.csv", null_values=NA, infer_schema_length=100000,
+                     columns=["season", "season_type", "week", "game_id", "game_date", "posteam", "qtr", "down",
+                              "ydstogo", "goal_to_go", "play_type", "score_differential", "fourth_down_converted"])
+    e5 = e5.filter((pl.col("season") < 2026) | (pl.col("week") <= E5_LAST_WEEK))
+    d = e5.filter(pl.col("posteam").is_not_null(), pl.col("down") == 4,
+                  pl.col("play_type").is_in(["run", "pass", "punt", "field_goal"]))
+    d.drop("down").write_csv(DATA / "e5_decisions.csv")
+    print(f"e5_decisions {d.height:,} rows, latest game {e5['game_date'].max()}")
+
+
 if __name__ == "__main__":
-    turnovers() if sys.argv[1:] == ["e4"] else main()
+    {"e4": turnovers, "e5": fourth}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()

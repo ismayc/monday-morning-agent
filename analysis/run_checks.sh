@@ -15,6 +15,8 @@ $PY -I python/07_kick.py >/dev/null
 Rscript R/kick.R >/dev/null 2>&1
 $PY -I python/08_turnover.py >/dev/null
 Rscript R/turnover.R >/dev/null 2>&1
+$PY -I python/09_fourth.py >/dev/null
+Rscript R/fourth.R >/dev/null 2>&1
 $PY -I python/04_reconcile.py
 $PY -I python/06_check_tools.py
 $PY -I python/05_values.py

@@ -15,7 +15,7 @@ TOL = 1e-9
 def main() -> int:
     fails, cells, tables = [], 0, 0
     by: dict[str, dict] = {}
-    for py in sorted(OUT.glob("e[1234]_*.csv")):
+    for py in sorted(OUT.glob("e[12345]_*.csv")):
         ep = by.setdefault(py.stem[:2], {"tables": 0, "cells": 0})
         before = cells
         if py.stem.endswith("_r"):
