@@ -1,0 +1,8 @@
+{
+  "name": "fourth-down-go-trend",
+  "written": "2026-12-07",
+  "by": "the analyst, episode 5",
+  "question": "How often do teams go for it on fourth down, and has that moved since 2021?",
+  "tool": "episode-5/query-plays.mjs",
+  "command": "--choice fourth-down-go --seasons 2021-2026"
+}
