@@ -1,0 +1,7 @@
+# The mailbag for episode 6: the five takes on the poll (docs/episode-6/mailbag.html), as a pundit says them.
+# One per line: a letter, a tab, the take. The room's own takes (choice F, in the chat) are added on air with ./show.sh add.
+A	Home-field advantage is dead.
+B	Defenses have taken over the league.
+C	The no-huddle is a gimmick.
+D	Running quarterbacks are the future.
+E	The shotgun has killed the running game.

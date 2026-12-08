@@ -37,8 +37,9 @@ export const SPEC_SHAPE = `{
   "tool": "episode-5/query-plays.mjs",      the tool that prints the rows, relative to the repo root (this episode's)
   "command": "--choice fourth-down-go --seasons 2021-2026"
                                             the tool command, exactly as you would type it after "node ./query-plays.mjs":
-                                            --trend NAME (a kick), --battle NAME (an event), or --choice NAME (a choice,
-                                            with no --by), and every season on file,
+                                            --trend NAME (a kick), --battle NAME (an event), --choice NAME (a choice,
+                                            with no --by), --share NAME (a share, with no --by), or --games (the games
+                                            themselves: home wins and points per team), and every season on file,
                                             2021 through the current one (rule 1)
 }`
 const KEYS = { name: 1, written: 1, by: 0, question: 1, tool: 1, command: 1 }
@@ -97,7 +98,7 @@ const args = cmd.split(/\s+/)
 // template draws them the same way; the panel titles and the
 // legend's words come from the tool's output (its "labels"), so a chart never carries a
 // label the tool did not print either.
-if (!['--trend', '--battle', '--choice'].includes(args[0])) refuse(8, `this template draws a trend by season, and the command must begin with --trend NAME, --battle NAME, or --choice NAME; it begins with "${args[0]}".`)
+if (!['--trend', '--battle', '--choice', '--share', '--games'].includes(args[0])) refuse(8, `this template draws a trend by season, and the command must begin with --trend NAME, --battle NAME, --choice NAME, --share NAME, or --games; it begins with "${args[0]}".`)
 if (args.includes('--by')) refuse(8, 'this template draws one row per season; a --by read is a table of groups, not a trend, and gets no chart.')
 if (args.includes('--json')) fail('leave --json out of the command; the renderer adds it')
 if (args.includes('--weeks')) refuse(1, 'a trend covers whole seasons; the command narrows them with --weeks.')
@@ -114,7 +115,26 @@ try {
   const msg = (err.stderr || err.message || '').toString().trim().split('\n')[0]
   fail(`the tool refused the command: ${msg}`, 65)
 }
-if (!rowsOut.rows || !rowsOut.dictionary) fail('the tool\'s output has no rows; the renderer draws --trend, --battle, and --choice output only', 65)
+// --games (episode 6) has no entry: its rows are the games themselves. The same template
+// draws them: the rate panel is the home team's win rate (blue: the visiting team's), the
+// bar panel is points per team per game, and the definition line is the tool's own.
+if (args[0] === '--games' && rowsOut.rows && !rowsOut.dictionary) {
+  const asTrend = (r) => {
+    const away = r.homeGames - r.homeWon - r.homeTied
+    return { season: r.season, inProgress: r.inProgress, weeks: r.weeks, games: r.games,
+      defined: { attempts: r.homeGames, made: r.homeWon, rate: r.homeWinRate, perGame: r.pointsPerTeamGame,
+        perGameCount: Math.round(r.pointsPerTeamGame * 2 * r.games) },
+      other: { attempts: r.homeGames, made: away, rate: r.homeGames ? away / r.homeGames : null } }
+  }
+  rowsOut = { ...rowsOut, rows: rowsOut.rows.map(asTrend),
+    dictionary: { name: 'games', file: 'query-plays.mjs --games', written: 'into the tool (no entry)',
+      by: null, plainWords: rowsOut.definition, comparedWith: 'Visiting team won' },
+    labels: { defined: 'Home team won', rateTitle: 'Won, as a share of home games',
+      perGameTitle: 'Points per team, per game (points in games)' },
+    // the visiting team's line has the same games under it as the home team's: no second "of N"
+    sameBase: true }
+}
+if (!rowsOut.rows || !rowsOut.dictionary) fail('the tool\'s output has no rows; the renderer draws --trend, --battle, --choice, --share, and --games output only', 65)
 const rows = rowsOut.rows
 const D = rowsOut.dictionary
 const LABELS = { defined: `${D.name}: the defined kick`, rateTitle: 'Made, as a share of attempts', perGameTitle: 'Tried, per game', ...(rowsOut.labels || {}) }
@@ -209,13 +229,19 @@ rows.forEach((r, i) => {
   const yd = ay(r.defined.rate ?? 0)
   if (r.defined.rate !== null) {
     parts.push(`<text x="${xs[i]}" y="${yd - 16}" text-anchor="middle" font-family='${MONO}' font-weight="700" font-size="15" fill="${INK}">${pct(r.defined.rate)}</text>`)
-    parts.push(`<text x="${xs[i]}" y="${yd + 26}" text-anchor="middle" font-family='${MONO}' font-size="12" fill="${SOFT}">of ${fmt(r.defined.attempts)}</text>`)
+    // Below the point, unless that would sit on the zero line (a share under about 10%):
+    // then above the rate (December 8, 2026).
+    // Also above when the other line's point sits just under this one (December 8, 2026: the
+    // home and visiting lines of --games run 5 to 15 points apart).
+    const crowded = hasOther && r.other.rate !== null && ay(r.other.rate) > yd && ay(r.other.rate) - yd < 40
+    const low = yd + 26 > aBot - 6 || crowded
+    parts.push(`<text x="${xs[i]}" y="${low ? yd - 34 : yd + 26}" text-anchor="middle" font-family='${MONO}' font-size="12" fill="${SOFT}">of ${fmt(r.defined.attempts)}</text>`)
   }
   if (hasOther && r.other.rate !== null) {
     const yo = ay(r.other.rate)
     const above = yo < yd
     parts.push(`<text x="${xs[i]}" y="${above ? yo - 16 : yo + 26}" text-anchor="middle" font-family='${MONO}' font-size="13" fill="${INK}">${pct(r.other.rate)}</text>`)
-    parts.push(`<text x="${xs[i]}" y="${above ? yo - 30 : yo + 40}" text-anchor="middle" font-family='${MONO}' font-size="11" fill="${SOFT}">of ${fmt(r.other.attempts)}</text>`)
+    if (!rowsOut.sameBase) parts.push(`<text x="${xs[i]}" y="${above ? yo - 30 : yo + 40}" text-anchor="middle" font-family='${MONO}' font-size="11" fill="${SOFT}">of ${fmt(r.other.attempts)}</text>`)
   }
 })
 // Season labels between the panels
@@ -224,10 +250,21 @@ rows.forEach((r, i) => parts.push(`<text x="${xs[i]}" y="${aBot + 28}" text-anch
 // Panel B: attempts per game, bars from 0 (rule 2)
 const bTop = 530, bBot = 670
 const maxPg = Math.max(0.5, ...rows.map(r => r.defined.perGame || 0))
-const bMax = Math.ceil(maxPg * 2) / 2
-const by = (v) => bBot - (bBot - bTop) * (v / bMax)
+// The tick step keeps the axis to about eight labels (December 8, 2026: a share of plays
+// runs 4 to 8 per team-game, and a 0.5 step stacked its labels on each other). Up to 4,
+// the steps are the ones episodes 3 to 5 drew with.
+const bStep = maxPg <= 1 ? 0.25 : maxPg <= 4 ? 0.5 : maxPg <= 10 ? 2 : 5
+let bMax = Math.ceil(maxPg / bStep) * bStep
+let by = (v) => bBot - (bBot - bTop) * (v / bMax)
+// One more step when a bar's value label would sit on the panel title (December 8, 2026:
+// points per team, 21 to 23, filled the axis to 25 under a title over the first bar).
+const titleRight = L + LABELS.perGameTitle.length * 10
+while (rows.some((r, i) => r.defined.perGame !== null && xs[i] - 40 < titleRight && by(r.defined.perGame) - 19 < bTop - 6)) {
+  bMax += bStep
+  by = (v) => bBot - (bBot - bTop) * (v / bMax)
+}
 parts.push(`<text x="${L}" y="${bTop - 12}" font-family='${DISPLAY}' font-weight="600" font-size="20" fill="${INK}">${esc(LABELS.perGameTitle)}</text>`)
-for (let t = 0; t <= bMax + 1e-9; t += bMax <= 1 ? 0.25 : 0.5) {
+for (let t = 0; t <= bMax + 1e-9; t += bStep) {
   const y = by(t)
   parts.push(`<line x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}" stroke="${t === 0 ? INK : RULE}" stroke-width="${t === 0 ? 2 : 1}"/>`)
   parts.push(`<text x="${L - 10}" y="${y + 5}" text-anchor="end" font-family='${MONO}' font-size="13" fill="${SOFT}">${t.toFixed(2)}</text>`)
