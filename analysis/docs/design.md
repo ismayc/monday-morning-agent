@@ -208,6 +208,87 @@ informed by any result:
 - Each step-3 and step-4 estimate is the win chance of the team with one fewer (early
   turnover, or lost fumble with fumbles held fixed), so the two read the same way.
 
+## Article 5: "Coaches play it too safe on fourth down"
+
+Written December 8, 2026, before any table below was computed. Before this
+section, I had seen what aired and the run's files in `episode-5/rulings/` (run
+`091925`): the go rate by season (20.7% of 3,981 decisions in 2021, then 18.9%,
+19.7%, 20.4%, and 23.3% of 3,997 in 2025; 19.7% of 2,752 in 2026 through week
+13), the close-game, quarters 1 to 3 go rates (14.8% to 16.8%), and the
+checker's `--by score` read (39.0% of 4,471 when trailing by 9 or more, 16.7% of
+15,417 within 8). The printout also showed a conversion column. On December 8,
+to answer a viewer's Q&A question ("the conversion rate is around 50%... it
+looks like that's gotten a little better"), I also saw:
+
+- Conversion by season: 53.5% of 825 tries (2021), 51.5% of 767, 52.0% of 833,
+  57.1% of 815, 55.2% of 931 (2025), and 54.0% of 541 (2026, weeks 1 to 13),
+  with Wilson intervals.
+- Conversion by season in close games, quarters 1 to 3: 58.8%, 55.9%, 60.0%,
+  62.0%, 63.3%, and 66.4% (2026).
+- Conversion by yards to go, 2021 to 2025 pooled: 1 yard 68.3% of 1,660, 2 yards
+  58.3% of 630, 3 to 5 yards 50.8% of 961, 6 or more 28.3% of 920.
+- A straight-line trend in conversion on season, 2021 to 2025, with no other
+  term: +0.88 points per season, normal interval -0.17 to +1.94.
+- The go rate by yards to go and season (`--by distance`): at 1 yard, 69.5% of
+  476 decisions in 2021 and 76.9% of 493 in 2025.
+
+I have not seen conversion by distance within a season, or any model with
+distance in it. Chester chose the scope on December 8: did conversion rise with
+distance held fixed, or did teams only try more short fourth downs? Whether a
+try was the right call (expected points, win probability), run against pass,
+who made the call, and the defense are out of scope. Nothing here says when a
+coach should go (boundary 2).
+
+Data: `episode-5/data/plays.csv`, the file the show's tool reads, with the
+tool's own universe. A try is the dictionary entry `fourth-down-go`: a fourth
+down with `play_type` run or pass, out of every fourth-down decision (run, pass,
+punt, or field goal attempt). A conversion is `fourth_down_converted`, as the
+tool counts it. Seasons 2021 to 2025, regular season and playoffs, are the
+analysis set. The cluster for every jackknife is the offense (`posteam`): leave
+out every try by one team.
+
+Distance groups, set now: 1, 2, 3, 4 to 5, 6 to 9, and 10 or more yards to go,
+plus a goal-to-go indicator, because a try at the goal line has no room behind
+the marker.
+
+1. **Reproduce.** By season, 2021 to 2025: decisions, tries, the go rate, and
+   conversions with a Wilson interval. The tool recount
+   (`python/06_check_tools.py`) must match the `--choice fourth-down-go` rows the
+   show printed, conversions included.
+2. **What the raw counts can rule out.** Conversion in 2025 minus 2021, with a
+   Newcombe interval.
+3. **The mix of tries.** By season: the mean yards to go of a try, and the share
+   of tries in each distance group. Beside it, by season, the go rate in each
+   distance group (the decisions behind each).
+4. **The distance adjustment, the primary test.** On tries, 2021 to 2025, a
+   logistic model of a conversion on season (one indicator per season, 2021 as
+   the base), the distance groups, and goal to go. Report each season's
+   conversion chance standardized to the pooled 2021 to 2025 mix of tries (the
+   average of the fitted chance over every try, with its season set to that
+   season), and 2025 minus 2021 on that scale, with a leave-one-team-out
+   jackknife interval. Report the raw difference from step 2 beside it; the gap
+   between the two is the part of the raw change the mix of tries accounts for.
+5. **Checks on the primary.**
+   - The same model with season as one linear term: the change from 2021 to
+     2025 that the trend implies, same standardization and jackknife.
+   - Without a model: a Mantel-Haenszel difference, 2025 against 2021, within the
+     distance groups crossed with goal to go, same jackknife.
+   - The primary model plus the score at the snap (trailing by 9 or more, within
+     8, leading by 9 or more) and a fourth-quarter-or-overtime indicator, because
+     a team that trails late tries long fourth downs it would otherwise punt on.
+6. **Holdout.** 2026 through the latest complete week when the article is built,
+   read after steps 1 to 5 are written: step 4's model refit with a 2026
+   indicator, its standardized chance against 2025 and 2021, and step 1's row.
+
+Decision rule for the headline, set now: step 4's jackknife interval on the
+2025 minus 2021 standardized difference is the answer. If it excludes zero,
+conversion changed with the mix of distances held fixed, in the direction of the
+estimate. If it contains zero, report the largest rise and the largest fall the
+interval allows, and say how much of step 2's raw change the mix accounts for.
+The article states the viewer's "about 1 in 2" as the pooled rate, and gives the
+distance split beside it. Nothing here says why a try worked or whether a coach
+should go.
+
 ## Added during the analysis, after the plan above
 
 Each of these was added after results were visible, so read them as exploration.
