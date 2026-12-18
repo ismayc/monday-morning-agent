@@ -102,7 +102,7 @@ export function runFromStream(text, limit = 550, start = null) {
 // does not recognize is shown as the text it was.
 export function parseTool(text) {
   const lines = String(text).split('\n')
-  const t = { mode: null, question: [], definition: [], filters: [], then: [], groups: [], gap: null, by: null, byRows: [], search: [], noMatch: null, examples: [], warnings: [], trend: [], bands: null, bandRows: [], battle: [], states: null, split: [], choice: [], ok: false }
+  const t = { mode: null, question: [], definition: [], filters: [], then: [], groups: [], gap: null, by: null, byRows: [], search: [], noMatch: null, examples: [], warnings: [], trend: [], bands: null, bandRows: [], battle: [], states: null, split: [], choice: [], games: [], share: [], did: [], ok: false }
   let section = ''
   for (const raw of lines) {
     const l = raw.trimEnd()
@@ -114,6 +114,7 @@ export function parseTool(text) {
     const byHead = l.match(/^BY (SEASON|TEAM)/)
     if (byHead) { section = 'b'; t.by = byHead[1].toLowerCase(); continue }
     if (/^BY DISTANCE/.test(l)) { section = 'bd'; continue }
+    if (/^AND HOW THE PLAYS DID/.test(l)) { section = 'did'; continue }
     if (/^NOT IN THIS OUTPUT/.test(l)) { section = 'n'; continue }
     const w = l.match(/^\s*((SMALL SAMPLE|NO RESULT|IN PROGRESS)[^:]*:.*)$/)
     if (w) { t.warnings.push(w[1]); continue }
@@ -128,6 +129,9 @@ export function parseTool(text) {
       else if (/^Team by team/.test(l.trim())) t.mode = 'choiceteam'
       else if (/make the defined choice, by /.test(l)) t.mode = 'choiceby'
       else if (/make the defined choice/.test(l)) t.mode = 'choice'
+      else if (/how often did the home team win/.test(l)) t.mode = 'games'
+      else if (/what share of the plays were the defined plays, by the score/.test(l)) t.mode = 'shareby'
+      else if (/what share of the plays were the defined plays/.test(l)) t.mode = 'share'
       else if (/^Season by season/.test(l.trim())) t.mode = 'trend'
     }
     else if (section === 'd') t.definition.push(l.trim())
@@ -147,7 +151,19 @@ export function parseTool(text) {
       // One row per season: "2021  285  3,982  826  20.7%  2.90  441  53.4%   (in progress, weeks 1-11)".
       const m = l.match(/^\s*(\d{4}|all)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+%|n\/a)\s+([\d.]+|n\/a)\s+([\d,]+|n\/a)\s+([\d.]+%|n\/a)(?:\s+\(in progress, weeks ([\d,-]+)\))?\s*$/)
       if (m) t.choice.push({ season: m[1], games: num(m[2]), decisions: num(m[3]), chosen: num(m[4]), rate: m[5], perGame: m[6], converted: m[7], convRate: m[8], weeks: m[9] || null })
-    } else if (section === 'r' && (t.mode === 'split' || t.mode === 'choiceby')) {
+    } else if (section === 'r' && t.mode === 'games') {
+      // One row per season: "2021  285  4  281  144  51.2%  1  +1.81  23.03   (in progress, weeks 1-13)".
+      const m = l.match(/^\s*(\d{4}|all)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+%|n\/a)\s+([\d,]+)\s+([+-]?[\d.]+|n\/a)\s+([\d.]+|n\/a)(?:\s+\(in progress, weeks ([\d,-]+)\))?\s*$/)
+      if (m) t.games.push({ season: m[1], games: num(m[2]), neutral: num(m[3]), homeGames: num(m[4]), homeWon: num(m[5]), rate: m[6], ties: num(m[7]), margin: m[8], points: m[9], weeks: m[10] || null })
+    } else if (section === 'r' && t.mode === 'share') {
+      // One row per season: "2021  35,607  3,824  10.7%  6.71  5.85  5.48  36.4%  29.6%   (in progress, weeks 1-13)".
+      const m = l.match(/^\s*(\d{4}|all)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+%|n\/a)\s+([\d.]+|n\/a)\s+(-?[\d.]+|n\/a)\s+(-?[\d.]+|n\/a)\s+([\d.]+%|n\/a)\s+([\d.]+%|n\/a)(?:\s+\(in progress, weeks ([\d,-]+)\))?\s*$/)
+      if (m) t.share.push({ season: m[1], plays: num(m[2]), defined: num(m[3]), rate: m[4], perGame: m[5], yards: m[6], restYards: m[7], success: m[8], restSuccess: m[9], weeks: m[10] || null })
+    } else if (section === 'did') {
+      // After a share by score: "trailing by 9 or more   5.51 vs 5.37   35.4% vs 29.1%".
+      const m = l.match(/^\s*(\S.*?)\s{2,}(\S+) vs (\S+)\s{2,}(\S+) vs (\S+)\s*$/)
+      if (m && m[1] !== 'group') t.did.push({ group: m[1], yards: m[2], restYards: m[3], success: m[4], restSuccess: m[5] })
+    } else if (section === 'r' && (t.mode === 'split' || t.mode === 'choiceby' || t.mode === 'shareby')) {
       // The header names the three states; each row is "2021   2.84 (228 of 8,022)   1.81 (...)   1.39 (...)".
       const h = l.match(/^\s*season\s+(.*)$/)
       if (h) { t.states = h[1].trim().split(/\s{3,}/); continue }
@@ -174,7 +190,7 @@ export function parseTool(text) {
       if (m) t.byRows.push({ key: m[1], definedPlays: num(m[2]), definedRate: m[3], otherPlays: num(m[4]), otherRate: m[5], gap: m[6] })
     }
   }
-  t.ok = t.filters.length > 0 && (t.groups.length > 0 || t.search.length > 0 || t.trend.length > 0 || t.battle.length > 0 || t.split.length > 0 || t.choice.length > 0)
+  t.ok = t.filters.length > 0 && (t.groups.length > 0 || t.search.length > 0 || t.trend.length > 0 || t.battle.length > 0 || t.split.length > 0 || t.choice.length > 0 || t.games.length > 0 || t.share.length > 0)
   return t
 }
 
@@ -261,7 +277,7 @@ function callHtml(item) {
       : 'Written by the agent with its file permission scoped to the dictionary folder. The tool reads this file from now on; the runner fails a later run that changes it.'
     return `<section class="call">${clock(item.at)}<div class="frame entry">${head}<pre class="json">${esc(pretty)}</pre><p class="then">${then}</p></div></section>`
   }
-  const head = `<div class="callhead"><b>${item.render ? 'Chart drawn' : 'Tool call'} ${esc(item.n)}</b><code>${esc(item.command)}</code></div>`
+  const head = `<div class="callhead"><b>${item.render ? 'Chart drawn' : 'Tool call'} ${esc(item.n)}${item.part || ''}</b><code>${esc(item.command)}</code></div>`
   if (item.error) return `<section class="call">${clock(item.at)}<div class="frame">${head}<p class="refused">Refused or failed: ${esc(item.text.split('\n')[0])}</p></div></section>`
   if (item.render) {
     const r = parseRender(item.text)
@@ -270,6 +286,10 @@ function callHtml(item) {
     const fig = r.svg ? `<figure class="chart">${r.svg.replace(/<\?xml[^>]*>/, '')}<figcaption>The chart as the renderer drew it, from <code>${esc(r.wrote.split('/').slice(-2).join('/'))}</code>. Nothing on it was typed by the agent.</figcaption></figure>` : `<p class="empty">The renderer wrote <code>${esc(r.wrote)}</code>, which this page could not read back.</p>`
     return `<section class="call">${clock(item.at)}<div class="frame chartframe">${head}${rules}${fig}</div></section>`
   }
+  // Two questions chained in one call print two answers: each gets its own frame, so their
+  // rows are never put in one table (seen in the December 8, 2026 rehearsal).
+  const answers = item.text.split(/^(?=QUESTION)/m).filter(p => /^QUESTION/.test(p))
+  if (answers.length > 1) return answers.map((text, i) => callHtml({ ...item, text, part: `, answer ${i + 1} of ${answers.length}` })).join('\n')
   const t = parseTool(item.text)
   if (!t.ok) return `<section class="call">${clock(item.at)}<div class="frame">${head}<pre class="raw">${esc(item.text)}</pre></div></section>`
   const warn = t.warnings.map(w => `<p class="warn">${esc(w)}</p>`).join('')
@@ -318,15 +338,42 @@ ${def}
 <div><h3>Result, season by season</h3>${warn}<div class="scroll"><table><thead><tr><th>Season</th><th class="num">Games</th><th class="num">Decisions</th><th class="num">Chosen</th><th class="num">Rate</th><th class="num">Per game</th><th class="num">Converted</th><th class="num">Rate</th></tr></thead><tbody>${rows}</tbody></table></div><p class="then">Chosen: the decisions where the team made the defined choice. Converted: the try gained the first down or scored, as a share of the times chosen.</p></div>
 </div></div></section>`
   }
-  if (t.mode === 'split' || t.mode === 'choiceby') {
+  if (t.mode === 'games') {
+    const rows = t.games.map(r => `<tr class="${r.season === 'all' ? 'rall' : ''}"><td>${esc(r.season)}${r.weeks ? ` <span class="prog">in progress, weeks ${esc(r.weeks)}</span>` : ''}</td><td class="num">${fmt(r.games)}</td><td class="num">${fmt(r.neutral)}</td><td class="num">${fmt(r.homeGames)}</td><td class="num">${fmt(r.homeWon)}</td><td class="num"><span class="y">${esc(r.rate)}</span></td><td class="num">${fmt(r.ties)}</td><td class="num">${esc(r.margin)}</td><td class="num"><span class="b">${esc(r.points)}</span></td></tr>`).join('')
+    return `<section class="call">${clock(item.at)}
+<div class="frame">${head}
+${def}
+<div class="work wide">
+<div><h3>Filters, in order</h3><ol class="filters">${funnelHtml(t)}</ol><p class="then">${t.then.map(esc).join('<br>')}</p></div>
+<div><h3>Result, season by season</h3>${warn}<div class="scroll"><table><thead><tr><th>Season</th><th class="num">Games</th><th class="num">Neutral</th><th class="num">Home games</th><th class="num">Home won</th><th class="num">Rate</th><th class="num">Ties</th><th class="num">Home margin</th><th class="num">Points per team</th></tr></thead><tbody>${rows}</tbody></table></div><p class="then">Rate: home games the home team won; a tie is not a win. Games at a neutral site count for points and not for the home columns.</p></div>
+</div></div></section>`
+  }
+  if (t.mode === 'share') {
+    const rows = t.share.map(r => `<tr class="${r.season === 'all' ? 'rall' : ''}"><td>${esc(r.season)}${r.weeks ? ` <span class="prog">in progress, weeks ${esc(r.weeks)}</span>` : ''}</td><td class="num">${fmt(r.plays)}</td><td class="num">${fmt(r.defined)}</td><td class="num"><span class="y">${esc(r.rate)}</span></td><td class="num">${esc(r.perGame)}</td><td class="num"><span class="y">${esc(r.yards)}</span></td><td class="num"><span class="b">${esc(r.restYards)}</span></td><td class="num"><span class="y">${esc(r.success)}</span></td><td class="num"><span class="b">${esc(r.restSuccess)}</span></td></tr>`).join('')
+    return `<section class="call">${clock(item.at)}
+<div class="frame">${head}
+${def}
+<div class="work wide">
+<div><h3>Filters, in order</h3><ol class="filters">${funnelHtml(t)}</ol><p class="then">${t.then.map(esc).join('<br>')}</p></div>
+<div><h3>Result, season by season</h3>${warn}<div class="scroll"><table><thead><tr><th>Season</th><th class="num">Plays</th><th class="num">Defined</th><th class="num">Share</th><th class="num">Per team-game</th><th class="num">Yards per play</th><th class="num">The rest</th><th class="num">First down or score</th><th class="num">The rest</th></tr></thead><tbody>${rows}</tbody></table></div><p class="then">Yellow: the defined plays. Blue: the rest of the same plays.</p></div>
+</div></div></section>`
+  }
+  if (t.mode === 'split' || t.mode === 'choiceby' || t.mode === 'shareby') {
     const states = t.states || []
-    const rows = t.split.map(r => `<tr class="${r.season === 'all' ? 'rall' : ''}"><td>${esc(r.season)}${r.weeks ? ` <span class="prog">in progress, weeks ${esc(r.weeks)}</span>` : ''}</td>${r.cells.map((c, i) => `<td class="num">${i === 0 ? `<span class="y">${esc(c)}</span>` : i === r.cells.length - 1 ? `<span class="b">${esc(c)}</span>` : esc(c)}</td>`).join('')}</tr>`).join('')
+    // A share's cell is "19.0% (1,520 of 7,980)": only the rate is marked, so the mark never breaks over two lines.
+    const cell = (c, i, n) => {
+      const [, v, rest] = t.mode === 'shareby' ? c.match(/^(\S+)(.*)$/) : [null, c, '']
+      const cls = i === 0 ? 'y' : i === n - 1 ? 'b' : ''
+      return (cls ? `<span class="${cls}">${esc(v)}</span>` : esc(v)) + esc(rest)
+    }
+    const did = t.did.length ? `<h3>How the plays did, all seasons asked for</h3><div class="scroll"><table><thead><tr><th>Score at the snap</th><th class="num">Yards per play</th><th class="num">The rest</th><th class="num">First down or score</th><th class="num">The rest</th></tr></thead><tbody>${t.did.map(r => `<tr><td>${esc(r.group)}</td><td class="num"><span class="y">${esc(r.yards)}</span></td><td class="num"><span class="b">${esc(r.restYards)}</span></td><td class="num"><span class="y">${esc(r.success)}</span></td><td class="num"><span class="b">${esc(r.restSuccess)}</span></td></tr>`).join('')}</tbody></table></div>` : ''
+    const rows = t.split.map(r => `<tr class="${r.season === 'all' ? 'rall' : ''}"><td>${esc(r.season)}${r.weeks ? ` <span class="prog">in progress, weeks ${esc(r.weeks)}</span>` : ''}</td>${r.cells.map((c, i) => `<td class="num">${cell(c, i, r.cells.length)}</td>`).join('')}</tr>`).join('')
     return `<section class="call">${clock(item.at)}
 <div class="frame">${head}
 ${def}
 <div class="work">
 <div><h3>Filters, in order</h3><ol class="filters">${funnelHtml(t)}</ol><p class="then">${t.then.map(esc).join('<br>')}</p></div>
-<div><h3>${t.mode === 'choiceby' ? 'Result, the rate the choice was made, in groups' : 'Result, per 100 plays, by the score at the snap'}</h3>${warn}<div class="scroll"><table><thead><tr><th>Season</th>${states.map(s => `<th class="num">${esc(s)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="then">${t.mode === 'choiceby' ? 'Each cell: the rate, then the times chosen and the decisions behind it.' : 'Each cell: the events per 100 plays, then the events and the plays behind it.'}</p></div>
+<div><h3>${t.mode === 'shareby' ? 'Result, the share of plays, by the score at the snap' : t.mode === 'choiceby' ? 'Result, the rate the choice was made, in groups' : 'Result, per 100 plays, by the score at the snap'}</h3>${warn}<div class="scroll"><table><thead><tr><th>Season</th>${states.map(s => `<th class="num">${esc(s)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="then">${t.mode === 'shareby' ? 'Each cell: the share, then the defined plays and the plays they are out of.' : t.mode === 'choiceby' ? 'Each cell: the rate, then the times chosen and the decisions behind it.' : 'Each cell: the events per 100 plays, then the events and the plays behind it.'}</p>${did}</div>
 </div></div></section>`
   }
   const defined = t.groups.find(g => g.group === 'the defined play'), other = t.groups.find(g => g.group === 'other short-yardage rushes')
@@ -449,7 +496,7 @@ export function renderRun(run) {
   .log > section { display: grid; grid-template-columns: 84px 1fr; margin-top: 22px; }
   .clock { font-family: var(--code); font-size: 15px; color: var(--yellow); padding-top: 4px; font-variant-numeric: tabular-nums; position: relative; }
   .clock::after { content: ""; position: absolute; top: 12px; left: 56px; width: 14px; height: 2px; background: var(--edge); }
-  .log > section > :last-child { border-left: 2px solid var(--edge); padding-left: 18px; }
+  .log > section > :last-child { border-left: 2px solid var(--edge); padding-left: 18px; min-width: 0; }
   .note p { color: var(--soft); max-width: 74ch; padding-top: 2px; }
   .frame { background: var(--frame); border: 1px solid var(--edge); padding: 14px 18px 18px; }
   .frame.entry { border-color: var(--yellow); }
@@ -457,14 +504,17 @@ export function renderRun(run) {
   .callhead b { font-family: var(--display); font-weight: 700; font-size: 26px; }
   .callhead code { font-size: 15px; color: var(--ink); background: var(--faint); padding: 3px 10px; word-break: break-all; }
   pre.raw, pre.json { margin-top: 12px; font-family: var(--code); font-size: 13.5px; line-height: 1.5; overflow-x: auto; color: var(--soft); }
-  pre.json { color: var(--ink); background: var(--faint); padding: 12px 14px; }
+  pre.json { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); background: var(--faint); padding: 12px 14px; }
   .refused { margin-top: 12px; border: 2px solid var(--pink); color: var(--pink); padding: 8px 12px; font-weight: 500; max-width: none; }
   .definition { margin-top: 14px; border-left: 4px solid var(--yellow); padding: 4px 0 4px 14px; }
   .definition h3 { border-bottom: 0; margin-bottom: 4px; }
   .definition p { font-size: 15px; color: var(--soft); max-width: none; }
   .definition p.plain { font-size: 19px; color: var(--ink); font-weight: 500; }
   .work { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; margin-top: 16px; }
-  @media (max-width: 860px) { .work { grid-template-columns: 1fr; } }
+  .work.wide { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; }
+  .work > div { min-width: 0; }
+  .work .then + h3 { margin-top: 22px; }
+  @media (max-width: 860px) { .work, .work.wide { grid-template-columns: minmax(0, 1fr); } }
   ol.filters { list-style: none; }
   ol.filters li { padding: 7px 0 8px; border-bottom: 1px solid var(--edge); font-size: 15px; color: var(--dim); }
   ol.filters .row { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
@@ -517,7 +567,7 @@ export function renderRun(run) {
   .ruling.first p.call { background: var(--faint); color: var(--ink); }
   footer { margin-top: 60px; padding-top: 14px; border-top: 1px solid var(--edge); font-size: 14.5px; color: var(--soft); }
   footer p { max-width: 90ch; }
-  @media (max-width: 640px) { .log > h2 { padding-left: 0; } .log > section { grid-template-columns: 1fr; } .clock::after { display: none; } .log > section > :last-child { border-left: 0; padding-left: 0; } }
+  @media (max-width: 640px) { .log > h2 { padding-left: 0; } .log > section { grid-template-columns: minmax(0, 1fr); } .clock::after { display: none; } .log > section > :last-child { border-left: 0; padding-left: 0; } }
   @media print { body { background: #fff; color: #000; } .frame { border-color: #999; } }
 </style>
 </head>
